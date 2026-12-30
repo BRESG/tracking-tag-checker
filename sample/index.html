@@ -1,0 +1,16 @@
+<!doctype html><title>Sample thank you page</title><body style="font:20px sans-serif;padding:60px;height:4000px">
+<h1>Thank you, we'll be in touch</h1><p>Sample page with deliberate tracking mistakes.</p><a href="tel:5550100" id="t">Call 555-0100</a>
+<script>
+const ga=(en,x='')=>fetch('https://www.google-analytics.com/g/collect?v=2&tid=G-TEST000001&dl='+encodeURIComponent(location.href)+'&en='+en+x,{method:'POST',mode:'no-cors',keepalive:true});
+const img=u=>{new Image().src=u};
+ga('page_view');ga('page_view');
+// first-party endpoint, batched body: this server counts anything that leaks through
+navigator.sendBeacon('/metrics/g/collect?v=2&tid=G-TEST000002&dl=x','en=page_view\r\nen=generate_lead&_c=1&epn.value=50&cu=USD');
+img('https://www.googleadservices.com/pagead/conversion/123456789/?label=AbC-dEfG&url=x');
+img('https://www.google.com/pagead/1p-conversion/123456789/?label=AbC-dEfG&url=x');
+img('https://www.facebook.com/tr/?id=111222333444555&ev=PageView&dl=x');
+const fd=new FormData();for(const[k,v]of Object.entries({id:'111222333444555',ev:'Lead',dl:'x',eid:'abc1','cd[value]':'50','cd[currency]':'USD'}))fd.append(k,v);
+navigator.sendBeacon('https://www.facebook.com/tr/',fd);
+let s;addEventListener('scroll',()=>{if(!s){s=1;ga('scroll')}});
+document.getElementById('t').addEventListener('click',()=>ga('phone_click'));
+</script>

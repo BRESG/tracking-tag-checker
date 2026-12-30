@@ -1,0 +1,17 @@
+{
+  "name": "tracking-tag-checker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Paste a URL and see which GTM, GA4, Google Ads and Meta tags fire.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

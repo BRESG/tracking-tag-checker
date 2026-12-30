@@ -1,0 +1,28 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CHROME_SANDBOX: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+  hosted:
+    name: Public version starts and checks a page
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t checker .
+      - run: docker run -d --name checker -p 8080:8080 checker
+      - run: |
+          curl -s --retry 10 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:8080/
+          curl -sN -m 110 'http://localhost:8080/api/scan?url=https://example.com' | tee out.txt | cut -c1-300
+          grep -q '^event: result' out.txt || { docker logs checker; exit 1; }
