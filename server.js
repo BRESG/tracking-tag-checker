@@ -12,6 +12,7 @@ const limit = limiter({ perVisitor: Number(process.env.PER_VISITOR) || 5, window
 // The hosting proxy adds the real visitor address last; earlier entries can be faked.
 const visitor = req => (req.headers['x-forwarded-for'] || '').split(',').pop().trim() || req.socket.remoteAddress;
 let running = 0;
+const FILES = { '/example.json': 'application/json', '/share.png': 'image/png', '/favicon.svg': 'image/svg+xml' };
 
 http.createServer(async (req, res) => {
   // Refuse checks started by other websites and, when local, any other hostname.
@@ -22,7 +23,15 @@ http.createServer(async (req, res) => {
   try { u = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400).end('Bad request'); return; }
   if (u.pathname === '/') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff' });
-    res.end(await readFile(new URL('./public/index.html', import.meta.url)));
+    // Link previews need full addresses. Only a plain hostname is accepted, so nothing else can reach the page.
+    const host = /^[a-z\d.-]+(:\d+)?$/i.test(req.headers.host || '') ? req.headers.host : 'localhost';
+    res.end((await readFile(new URL('./public/index.html', import.meta.url), 'utf8')).replaceAll('{{origin}}', `${PUBLIC ? 'https' : 'http'}://${host}`));
+    return;
+  }
+  const type = Object.hasOwn(FILES, u.pathname) && FILES[u.pathname];
+  if (type) {
+    res.writeHead(200, { 'content-type': type, 'cache-control': 'public, max-age=3600', 'x-content-type-options': 'nosniff' });
+    res.end(await readFile(new URL('./public' + u.pathname, import.meta.url)));
     return;
   }
   if (u.pathname !== '/api/scan') { res.writeHead(404).end('Not found'); return; }

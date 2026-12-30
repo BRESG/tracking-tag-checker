@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { parseRequest } from '../lib/parse.js';
 import { buildReport } from '../lib/report.js';
@@ -54,6 +55,18 @@ test('guarded browser cannot reach this machine', { timeout: 60000 }, async t =>
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); t.after(() => srv.close());
   const r = await scan(`http://127.0.0.1:${srv.address().port}/`, { guarded: true, interact: false }).catch(() => ({ status: 403 }));
   assert.equal(reached, 0); assert.equal(r.status, 403);
+});
+
+test('server sends the page, its files and nothing else', async t => {
+  const port = 4399, at = p => fetch(`http://localhost:${port}${p}`);
+  const child = spawn(process.execPath, [new URL('../server.js', import.meta.url).pathname.replaceAll('%20', ' ')], { env: { ...process.env, PORT: port, PUBLIC: '' } });
+  t.after(() => child.kill());
+  await new Promise((ok, no) => { child.stdout.once('data', ok); child.once('exit', no); });
+  const html = await (await at('/')).text();
+  assert.match(html, /og:image" content="http:\/\/localhost:4399\/share\.png"/); assert.ok(!html.includes('{{'));
+  assert.ok((await (await at('/example.json')).json()).example);
+  assert.equal((await at('/share.png')).headers.get('content-type'), 'image/png');
+  for (const p of ['/server.js', '/%2e%2e/server.js', '/index.html', '/constructor']) assert.equal((await at(p)).status, 404, p);
 });
 
 test('robot check is reported, a contact form is not', { timeout: 60000 }, async t => {
