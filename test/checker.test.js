@@ -56,6 +56,20 @@ test('guarded browser cannot reach this machine', { timeout: 60000 }, async t =>
   assert.equal(reached, 0); assert.equal(r.status, 403);
 });
 
+test('robot check is reported, a contact form is not', { timeout: 60000 }, async t => {
+  const frame = '<p>www.example.com Additional security check is required</p><label>I am human</label>';
+  const pages = {
+    '/wall': `<iframe srcdoc="${frame}"></iframe>`,
+    '/form': `<title>Contact us</title><h1>Contact us</h1><p>${'We would love to hear from you. '.repeat(40)}</p><label>I'm not a robot</label>`,
+    '/plain': '<title>Thank you</title><h1>Thank you, we will call you soon.</h1>',
+  };
+  const srv = http.createServer((q, s) => { s.setHeader('content-type', 'text/html'); s.end(pages[q.url] || ''); });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); t.after(() => srv.close());
+  const [wall, form, plain] = await Promise.all(Object.keys(pages).map(p => scan(`http://127.0.0.1:${srv.address().port}${p}`, { interact: false })));
+  assert.ok(wall.blocked); assert.equal(wall.findings.length, 1); assert.match(wall.findings[0].title, /robot check/);
+  for (const r of [form, plain]) { assert.ok(!r.blocked); assert.ok(r.findings.some(f => /No GA4/.test(f.title))); }
+});
+
 test('full scan of the sample page', { timeout: 90000 }, async t => {
   let leaked = 0;
   const html = await readFile(new URL('../sample/index.html', import.meta.url));
