@@ -53,10 +53,12 @@ section h3{margin-bottom:10px}.id{font:14px ui-monospace,Menlo,monospace;color:v
 .r b{font-weight:500;overflow-wrap:anywhere}.r .dim{display:block;overflow-wrap:anywhere}
 .b{font-size:14px;font-weight:500;padding:3px 11px;border-radius:6px;white-space:nowrap}
 .ok{background:var(--okb);color:var(--ok)}.no{background:var(--nob);color:var(--no)}.wa{background:var(--wab);color:var(--wa)}.na{background:var(--soft);color:var(--dim)}
+.help{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:12px;padding:22px 20px;margin-top:22px}.help div{flex:1 1 300px}.help p{margin-top:6px}
+.help a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;font-weight:500;border-radius:8px;background:var(--btn);color:#fff;text-decoration:none}
 .foot{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:22px}.foot p{max-width:62ch}
 [hidden]{display:none!important}
-@media(max-width:640px){#go{width:100%}.lead{font-size:17px}.top{grid-template-columns:minmax(0,1fr)}.top figure{display:none}.nums div{padding:12px 10px}.nums b{font-size:32px}.nums .dim{display:none}}
-@media print{form,#copy{display:none}section{break-inside:avoid}}
+@media(max-width:640px){#go,.help a{width:100%}.lead{font-size:17px}.top{grid-template-columns:minmax(0,1fr)}.top figure{display:none}.nums div{padding:12px 10px}.nums b{font-size:32px}.nums .dim{display:none}}
+@media print{form,#copy,.help{display:none}section{break-inside:avoid}}
 figure{margin:0}
 </style></head><body>
 <header><div><div class="brand"><b>Tracking tag checker</b><span class="dim">Free, no sign-up</span></div>
@@ -136,6 +138,7 @@ function render(r){
   +card('Meta',(r.meta.map(m=>`<p class="id">Pixel ${esc(m.id)}</p>`+(m.events.map(e=>ev(e,[e.eventId&&'Event ID included',e.called&&'Requested by the page'].filter(Boolean).join(' · '))).join('')||none('No events seen'))).join('')||none('No pixel seen'))+(r.meta.some(m=>m.events.some(e=>e.called))?`<p class="dim" style="padding:8px 0">Triggered means the page told the pixel to send this event. Meta's script does not send during automated visits, so confirm delivery in Meta Events Manager.</p>`:'')+row('Conversions API (CAPI)',r.capi.eventIds?'Runs between servers, so it cannot be seen here. The event IDs above are what CAPI uses to match events.':'Runs between servers, so it cannot be seen from a page address.','wa','Not visible here'),'Measures Facebook and Instagram ads')
   +(r.others.length?card('Also on this page',r.others.map(o=>row(o,'','ok','Found')).join('')):'')
   +(notes.length?card('Worth knowing',notes.map(f=>row(f.title,f.detail,'wa','Note')).join('')):'')
+  +(r.example?'':`<div class="help"><div><h3>${fix.length?'Want help fixing this?':'Want to know which ads bring customers?'}</h3><p>Book a free call with Zilla Digital Marketing, the team behind this tool.</p></div><a href="https://zilladigitalmarketing.com/booking-page" target="_blank" rel="noopener">Book a free call</a></div>`)
   +`<div class="foot"><p class="dim">Known tracking hits were read, then stopped before sending, so this check should not add visits or leads to those accounts. No forms were submitted.</p><div class="acts"><button class="quiet" id="copy" type="button">Copy summary</button>${r.example?'':'<button class="quiet" id="share" type="button">Copy link to recheck</button>'}<button class="quiet" id="again" type="button">Check another page</button></div></div>`;
   const flash=(b,t)=>{const was=b.dataset.t||=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=was,2000)};
   $('again').onclick=()=>{scrollTo(0,0);$('url').focus();$('url').select()};
