@@ -12,7 +12,7 @@ const limit = limiter({ perVisitor: Number(process.env.PER_VISITOR) || 5, window
 // The hosting proxy adds the real visitor address last; earlier entries can be faked.
 const visitor = req => (req.headers['x-forwarded-for'] || '').split(',').pop().trim() || req.socket.remoteAddress;
 let running = 0;
-const FILES = { '/example.json': 'application/json', '/share.png': 'image/png', '/favicon.svg': 'image/svg+xml' };
+const FILES = { '/example.json': 'application/json', '/share.png': 'image/png', '/favicon.svg': 'image/svg+xml', '/favicon.ico': 'image/x-icon', '/apple-touch-icon.png': 'image/png' };
 
 http.createServer(async (req, res) => {
   // Refuse checks started by other websites and, when local, any other hostname.
