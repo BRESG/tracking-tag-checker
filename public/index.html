@@ -1,79 +1,105 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Tracking tag checker: is your website tracking working?</title>
-<meta name="description" content="Paste any web page and see if Google Analytics, Google Ads and Meta are recording visits, and what to fix. Free, no sign-up.">
+<title>Tracking tag checker: do you know where your ad money goes?</title>
+<meta name="description" content="Check if your website tells you which ads bring customers. Covers Google Analytics, Google Ads and Meta. Free, no sign-up.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Tracking tag checker">
-<meta property="og:title" content="Is your website tracking working?">
-<meta property="og:description" content="Paste any web page and see if Google Analytics, Google Ads and Meta are recording visits. Free, no sign-up.">
+<meta property="og:title" content="Do you know where your ad money goes?">
+<meta property="og:description" content="Check if your website tells you which ads bring customers. Free, no sign-up.">
 <meta property="og:url" content="{{origin}}/"><meta property="og:image" content="{{origin}}/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Tracking tag checker: is your website tracking working?"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:alt" content="Tracking tag checker: do you know where your ad money goes?"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="claude:search" content="A tool that opens a web address and lists which Tag Manager, GA4, Google Ads and Meta tags fire. A person pastes a URL and reads the events and problems. White page with blue accents. Also called a pixel checker or tag audit.">
+<meta name="claude:search" content="A tool that opens a web address and lists which Tag Manager, GA4, Google Ads and Meta tags fire. A person pastes a URL and reads the events and problems. White page with an amber top. Also called a pixel checker or tag audit.">
 <meta name="viewport" content="width=device-width">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#f1f1f6);--dim:light-dark(#5c5e68,#a9abba);--line:light-dark(#dcdde3,#2b2d3e);--soft:light-dark(#f3f3f6,#171927);--blue:light-dark(#1d2bd8,#97a0ff);--btn:#1d2bd8;
---okb:light-dark(#e2f3e5,#15351e);--ok:light-dark(#155c29,#a0e0b0);--nob:light-dark(#fde5e3,#451a19);--no:light-dark(#9c1c16,#ffb5af);--wab:light-dark(#fbefcd,#3b2e0c);--wa:light-dark(#6d4b00,#f2d180)}
+:root{color-scheme:light;--orange:#f9ab00;--ink:#101623;--dim:#4b5263;--line:#d9dce3;--peach:#fff1d1}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-main,header>div{max-width:960px;margin:auto;padding-inline:max(16px,3vw)}
-header{background:var(--soft);padding-block:clamp(28px,5vw,52px) 24px}
-h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.1;margin:0;overflow-wrap:anywhere}
-h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(26px,4vw,36px)}h3{font-size:22px}
-p{margin:0}.dim{color:var(--dim);font-size:14px}
-form{margin-top:22px}.bar{display:flex;gap:10px;flex-wrap:wrap}
-#url{flex:1 1 280px;height:52px;padding:0 16px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--dim);border-radius:8px}
-button{height:52px;padding:0 24px;font:500 16px Inter,sans-serif;border:0;border-radius:8px;background:var(--btn);color:#fff;cursor:pointer}
-button.link{height:44px;padding:0;background:none;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
-.brand{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;margin-bottom:clamp(24px,4vw,40px)}.brand b{font:500 21px Spectral,Georgia,serif}
-.lead{margin-top:12px;font-size:18px;max-width:60ch}.lab{display:block;font-weight:500;margin-bottom:6px}
-.under{display:flex;flex-wrap:wrap;gap:0 28px;align-items:flex-start;margin-top:8px}
-summary{min-height:44px;display:list-item;align-content:center;cursor:pointer;color:var(--blue);font-weight:500}
-details[open]{flex-basis:100%}
-.ask{margin-bottom:28px}.ask h2{margin-bottom:14px}.safe{background:var(--soft);border-radius:12px;padding:18px 20px;max-width:none}.safe b{font-weight:500}
-section>.dim{margin:-4px 0 12px}
-.eg{background:var(--wab);color:var(--wa);border-radius:8px;padding:10px 14px;margin-bottom:20px}
-.acts{display:flex;flex-wrap:wrap;gap:10px}
-button.quiet{height:44px;padding:0 16px;background:none;color:var(--blue);border:1px solid var(--line)}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.opts label{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:0 12px;padding:9px 0;cursor:pointer}.opts input{margin:3px 0 0}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--btn)}
-#err{color:var(--no);font-size:15px}
-main{padding-block:28px 64px}
-.live{display:flex;align-items:center;gap:12px;font-weight:500;margin-bottom:12px}
-.dot{width:12px;height:12px;border-radius:50%;background:var(--blue);animation:p 1s infinite alternate}@keyframes p{to{opacity:.25}}
-@media(prefers-reduced-motion:reduce){.dot{animation:none}}
-.top{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;align-items:start;margin-bottom:22px}
-.top img{width:100%;border:1px solid var(--line);border-radius:8px;display:block}.top p{margin-top:8px;overflow-wrap:anywhere}
-.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:28px}
-.nums div{background:var(--soft);border-radius:8px;padding:14px 16px}.nums b{display:block;font:500 40px/1.1 Spectral,Georgia,serif}.nums span{font-size:14px}
-section{border:1px solid var(--line);border-radius:12px;padding:18px 20px 8px;margin-bottom:14px}
-section h3{margin-bottom:10px}.id{font:14px ui-monospace,Menlo,monospace;color:var(--dim);padding:8px 0 6px;overflow-wrap:anywhere}
-.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
-.r b{font-weight:500;overflow-wrap:anywhere}.r .dim{display:block;overflow-wrap:anywhere}
-.b{font-size:14px;font-weight:500;padding:3px 11px;border-radius:6px;white-space:nowrap}
-.ok{background:var(--okb);color:var(--ok)}.no{background:var(--nob);color:var(--no)}.wa{background:var(--wab);color:var(--wa)}.na{background:var(--soft);color:var(--dim)}
-.help{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:12px;padding:22px 20px;margin-top:22px}.help div{flex:1 1 300px}.help p{margin-top:6px}
-.help a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;font-weight:500;border-radius:8px;background:var(--btn);color:#fff;text-decoration:none}
-.foot{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:22px}.foot p{max-width:62ch}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+.in{max-width:1080px;margin-inline:auto}
+h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}ol,ul{list-style:none}
+h1,h2{font-weight:800;letter-spacing:-.025em;line-height:1.05;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(38px,5.4vw,64px);max-width:14em}h2{font-size:clamp(30px,3.4vw,44px)}h3{font-size:21px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+p{text-wrap:pretty}a{color:inherit;text-underline-offset:4px}
+.dim{color:var(--dim);font-size:16px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
-@media(max-width:640px){#go,.help a{width:100%}.lead{font-size:17px}.top{grid-template-columns:minmax(0,1fr)}.top figure{display:none}.nums div{padding:12px 10px}.nums b{font-size:32px}.nums .dim{display:none}}
-@media print{form,#copy,.help{display:none}section{break-inside:avoid}}
-figure{margin:0}
+.site{border-bottom:1px solid var(--line);padding:0 max(5vw,20px)}
+.site .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 20px;min-height:72px;padding-block:10px}
+.site b{font-weight:800;font-size:20px;letter-spacing:-.02em}.site a{font-size:16px;padding:8px 0}
+.hero{background:var(--orange);padding:clamp(36px,5vw,72px) max(5vw,20px)}
+.hero .lead{font-size:20px;font-weight:500;margin-top:20px;max-width:34em}
+form{margin-top:28px;max-width:720px}
+.lab{display:block;font-weight:700;font-size:19px;margin-bottom:10px}
+.bar{display:flex;gap:10px;flex-wrap:wrap}
+#url{flex:1 1 260px;height:54px;padding:0 16px;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px}
+#url::placeholder{color:#626978;opacity:1}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 22px;border-radius:8px;font:700 17px Archivo,Arial,sans-serif;text-decoration:none;background:var(--ink);color:#fff;border:2px solid var(--ink);cursor:pointer}
+button:hover,.btn:hover{background:#2b3448;border-color:#2b3448}
+button.link{min-height:44px;padding:0;background:none;border:0;color:var(--ink);font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+button.quiet{min-height:46px;padding:0 16px;font-size:16px;background:none;color:var(--ink)}button.quiet:hover{background:var(--ink);color:#fff}
+#err{font-weight:700}#err:not(:empty){margin-top:10px}
+.under{display:flex;flex-wrap:wrap;gap:0 28px;align-items:flex-start;margin-top:8px}
+summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center;display:list-item;font-size:16px}
+#more[open]{flex-basis:100%}
+.opts label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:0 12px;padding:9px 0;cursor:pointer;font-weight:600}
+.opts .dim{color:var(--ink);font-weight:400;display:block}.opts input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--ink)}
+.small{padding-block:22px}.small h1,.small .lead{display:none}.small form{margin-top:0}.small #eg{display:none}
+main{padding:clamp(40px,5vw,72px) max(5vw,20px) 72px}
+.rows{margin-top:28px}
+.rows li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) 104px;gap:6px 32px;padding:20px 0;border-top:2px solid var(--ink);align-items:start}
+#idle .rows li{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.b{justify-self:end;font-weight:700;font-size:16px;padding:2px 11px;border-radius:6px;white-space:nowrap}
+.ok{background:#dff3e5;color:#0d5a2a}.no{background:#fde3df;color:#8c1d12}.wa{background:var(--peach);color:#7a4300}.na{background:#eceef2;color:var(--dim)}
+.safe{background:var(--peach);border-radius:14px;padding:20px 24px;margin-top:20px}
+.live{display:flex;align-items:center;gap:12px;font-weight:800;font-size:26px;letter-spacing:-.02em;margin-bottom:18px}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--orange);animation:p 1s infinite alternate}@keyframes p{to{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.r b{font-weight:600;overflow-wrap:anywhere}.r .dim{display:block;overflow-wrap:anywhere}
+.eg{background:var(--peach);border-radius:8px;padding:12px 18px;margin-bottom:28px;font-weight:600}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:40px;align-items:start}
+.top h2{font-size:clamp(36px,5vw,60px)}.top .say{font-size:20px;margin:16px 0 14px;max-width:32em}.top .dim{overflow-wrap:anywhere}
+.top img{width:100%;border:2px solid var(--ink);border-radius:10px;display:block}
+.part{margin-top:clamp(44px,5vw,68px)}
+.fix{margin-top:28px;counter-reset:n}
+.fix li{counter-increment:n;display:grid;grid-template-columns:52px minmax(0,1fr);padding:24px 0;border-top:2px solid var(--ink)}
+.fix li::before{content:counter(n);font-weight:800;font-size:34px;line-height:1;letter-spacing:-.03em}
+.fix p{margin-top:8px;max-width:40em}
+.next{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between;border:2px solid var(--ink);border-radius:14px;padding:24px 28px}
+.next div,.help div{flex:1 1 320px}.next p{margin-top:6px}
+.help{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between;background:var(--orange);border-radius:14px;padding:clamp(28px,4vw,44px) clamp(22px,4vw,44px)}
+.help p{margin-top:12px;font-size:19px;font-weight:500}
+.notes li{padding:18px 0;border-top:1px solid var(--line)}.notes{margin-top:22px}.notes p{margin-top:4px;color:var(--dim);max-width:44em}
+.tech{border-block:1px solid var(--line)}.tech>summary{font-size:19px;font-weight:700;padding:16px 0}
+.tech section{padding:10px 0 26px}.tech h3{margin-bottom:4px}section>.dim{margin-bottom:10px}
+.id{font:15px ui-monospace,Menlo,monospace;color:var(--dim);padding:10px 0 6px;overflow-wrap:anywhere}
+.foot{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;margin-top:32px}.foot p{max-width:32em}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+footer{background:var(--ink);color:#fff;padding:32px max(5vw,20px)}footer .in{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}footer a{padding:6px 0}
+footer :focus-visible{outline-color:#fff}
+@media(max-width:760px){
+#go,.help .btn,.next button{width:100%}.hero .lead{font-size:18px}
+.top{grid-template-columns:minmax(0,1fr)}.top figure{display:none}
+.rows li{grid-template-columns:minmax(0,1fr) auto;gap:8px 14px}.rows li p{grid-column:1/-1;grid-row:2}#idle .rows li{grid-template-columns:minmax(0,1fr)}
+.fix li{grid-template-columns:36px minmax(0,1fr)}.fix li::before{font-size:28px}
+}
+@media print{form,.acts,.help,.next,footer{display:none}.fix li,.rows li{break-inside:avoid}}
 </style></head><body>
-<header><div><div class="brand"><b>Tracking tag checker</b><span class="dim">Free, no sign-up</span></div>
-<h1>Is your website tracking working?</h1><p class="lead">Paste a web page. In under a minute you'll see if Google Analytics, Google Ads and Meta are recording visits, and what to fix.</p>
-<form id="f" novalidate><label class="lab" for="url">Web page to check</label><div class="bar"><input id="url" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="err" placeholder="example.com/thank-you"><button id="go">Check this page</button></div>
+<header class="site"><div class="in"><b>Tracking tag checker</b><a href="https://zilladigitalmarketing.com">By Zilla Digital Marketing</a></div></header>
+<div class="hero" id="hero"><div class="in">
+<h1>Do you know where your ad money goes?</h1><p class="lead">If your tracking is broken, you can't tell which ads bring customers. Check your website free. It takes about a minute, with no sign-up.</p>
+<form id="f" novalidate><label class="lab" for="url">Your website or thank-you page</label><div class="bar"><input id="url" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="err" placeholder="yourwebsite.com"><button id="go">Check my website</button></div>
 <p id="err" aria-live="polite"></p>
 <div class="under"><button class="link" id="eg" type="button">See an example report</button><details id="more"><summary>Options</summary><div class="opts">
-<label><input type="checkbox" id="thanks"><span>This is a thank you page<span class="dim" style="display:block">The page people see after they enquire or buy. Also checks that a lead or sale is recorded.</span></span></label>
-<label><input type="checkbox" id="accept"><span>Accept the cookie banner<span class="dim" style="display:block">Some sites only start tracking after a visitor accepts cookies.</span></span></label>
-<label><input type="checkbox" id="interact" checked><span>Scroll and tap contact links<span class="dim" style="display:block">Shows whether phone, email and WhatsApp taps are tracked. No calls or messages are made.</span></span></label></div></details></div></form></div></header>
-<main>
+<label><input type="checkbox" id="thanks"><span>This is a thank-you page<span class="dim">The page people see after they enquire or buy. We'll also check that a lead or sale is recorded.</span></span></label>
+<label><input type="checkbox" id="accept"><span>Accept the cookie banner<span class="dim">Some websites only start tracking after a visitor accepts cookies.</span></span></label>
+<label><input type="checkbox" id="interact" checked><span>Scroll and tap contact links<span class="dim">Shows if phone, email and WhatsApp taps are tracked. No calls or messages are made.</span></span></label></div></details></div></form></div></div>
+<main><div class="in">
 <div id="idle"></div>
 <div id="busy" hidden><p class="live"><span class="dot"></span><span id="status" aria-live="polite"></span></p><div id="feed"></div></div>
 <div id="out" hidden></div>
-</main>
+</div></main>
+<footer><div class="in"><span>Tracking tag checker, free from Zilla Digital Marketing</span><a href="https://zilladigitalmarketing.com">zilladigitalmarketing.com</a></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -83,31 +109,34 @@ const PH={load:'On load',consent:'After accepting cookies',scroll:'After scrolli
 const times=n=>n===1?'Fired':n===2?'Fired twice':`Fired ${n} times`;
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const note=(phases,params,extra)=>[phases.map(p=>PH[p]).join(', '),params.value&&`Value ${params.value} ${params.currency||''}`.trim(),params.transaction_id&&`Order ID ${params.transaction_id}`,extra].filter(Boolean).join(' · ');
+const SAY={'Opening the page':'Opening your page','Watching for tags':'Looking for your tracking','Waiting for late events':'Finishing the check'};
+const SEEN={page_view:'page view recorded',PageView:'page view recorded',scroll:'scroll recorded',generate_lead:'lead recorded',Lead:'lead recorded',purchase:'sale recorded',Purchase:'sale recorded',conversion:'lead or sale recorded',remarketing:'visitor added to an ad audience',enhanced:'customer matching is on'};
 let es,last,touched=false;
 
-$('idle').innerHTML='<div class="ask"><h2>What you\'ll find out</h2>'+[['Is Google Analytics counting visits?','Every GA4 event the page sends, by name'],['Are Google Ads conversions recorded?','Each lead or sale signal, and whether it has a value'],['Is the Meta pixel working?','Events used to measure Facebook and Instagram ads'],['What needs fixing?','Each problem explained in plain English']].map(x=>row(x[0],x[1])).join('')+'</div><p class="safe"><b>Safe to use on any public page.</b> The check never fills in forms, and the tracking it recognises is stopped before it counts as a visit or lead. Leave out addresses that contain private details, such as a customer\'s name or order.</p>';
+$('idle').innerHTML='<h2>What you\'ll find out</h2><ul class="rows">'+[['Are your visits counted?','See if Google Analytics records people who come to your page.'],['Does Google know which ads bring leads?','See if a lead or sale is recorded for Google Ads, and if it has a value.'],['Does Meta know which ads bring leads?','See if your Facebook and Instagram ads get the same information.']].map(x=>`<li><h3>${x[0]}</h3><p>${x[1]}</p></li>`).join('')+'</ul><p class="safe"><b>Safe to use on any public page.</b> The check never fills in forms, and the tracking it recognises is stopped before it counts as a visit or lead. Leave out addresses that contain private details, such as a customer\'s name or order.</p>';
+const small=on=>$('hero').classList.toggle('small',on);
 
 $('url').addEventListener('input',e=>{$('err').textContent='';if(!touched){const t=/thank|success|confirm|complete|submitted|gracias|merci/i.test(e.target.value);if(t&&!$('thanks').checked)$('more').open=true;$('thanks').checked=t}});
 $('thanks').addEventListener('change',()=>touched=true);
 
 $('f').addEventListener('submit',e=>{
   e.preventDefault();
-  if(es){finish();$('busy').hidden=true;$(last?'out':'idle').hidden=false;return}
+  if(es){finish();$('busy').hidden=true;$(last?'out':'idle').hidden=false;small(!!last);return}
   const url=$('url').value.trim();
   if(!url){$('err').textContent='Paste a web page address first, like example.com.';$('url').focus();return}
-  $('err').textContent='';$('idle').hidden=$('out').hidden=true;$('busy').hidden=false;$('feed').innerHTML='';$('status').textContent='Starting the check';$('go').textContent='Stop';$('more').open=false;$('busy').scrollIntoView({block:'nearest'});
+  $('err').textContent='';$('idle').hidden=$('out').hidden=true;$('busy').hidden=false;$('feed').innerHTML='';small(true);$('status').textContent='Opening your page';$('go').textContent='Stop';$('more').open=false;$('busy').scrollIntoView({block:'nearest'});
   const q=new URLSearchParams({url});for(const k of['thanks','accept','interact'])if($(k).checked)q.set(k,1);
   es=new EventSource('/api/scan?'+q);
   const J=f=>e=>f(JSON.parse(e.data));
-  es.addEventListener('status',J(d=>$('status').textContent=d.message));
+  es.addEventListener('status',J(d=>$('status').textContent=SAY[d.message]||d.message));
   es.addEventListener('hit',J(h=>{
     if(h.vendor==='banner')return;
-    const v={gtm:'Tag Manager',gtag:'Google tag',ga4:'GA4',ads:'Google Ads',meta:'Meta',ua:'Universal Analytics',other:h.name}[h.vendor];
-    $('feed').insertAdjacentHTML('beforeend',row(h.kind==='load'?v:h.vendor==='other'?v:`${v}: ${h.kind==='event'?h.name:h.kind}`,h.id,h.kind==='load'?'na':'ok',h.kind==='load'?'Loaded':'Fired'));
+    const v={gtm:'Google Tag Manager',gtag:'Google tag',ga4:'Google Analytics',ads:'Google Ads',meta:'Meta',ua:'Old Google Analytics',other:h.name}[h.vendor],what=h.vendor==='ads'?SEEN[h.kind]:SEEN[h.name];
+    $('feed').insertAdjacentHTML('beforeend',row(h.kind==='load'||h.vendor==='other'?`${v} found`:`${v}: ${what||`${h.name} recorded`}`,'','ok',h.kind==='load'?'Found':'Seen'));
   }));
   es.addEventListener('result',J(r=>{finish();last=r;render(r)}));
   es.addEventListener('failed',J(d=>fail(d.message)));
-  es.onerror=()=>{if(es)fail('Lost contact with the checker. Please try again.')};
+  es.onerror=()=>{if(es)fail('We lost the connection. Please try again.')};
 });
 $('eg').addEventListener('click',async()=>{
   if(es)return;
@@ -116,36 +145,51 @@ $('eg').addEventListener('click',async()=>{
 });
 function prefill(){const m=location.hash.match(/^#check=(.+)/);if(!m)return;try{$('url').value=decodeURIComponent(m[1]).slice(0,2000)}catch{return}$('url').dispatchEvent(new Event('input'));$('go').focus()}
 addEventListener('hashchange',prefill);prefill();
-function finish(){es?.close();es=null;$('go').textContent='Check this page'}
-function fail(m){finish();$('busy').hidden=true;$(last?'out':'idle').hidden=false;$('err').textContent=m}
+function finish(){es?.close();es=null;$('go').textContent='Check my website'}
+function fail(m){finish();$('busy').hidden=true;$(last?'out':'idle').hidden=false;small(!!last);$('err').textContent=m}
 
 function render(r){
   const count=l=>l.reduce((a,x)=>a+x.events.reduce((b,e)=>b+e.count,0),0);
   const convs=r.ads.reduce((a,x)=>a+x.conversions.reduce((b,c)=>b+c.count,0),0);
-  const fires=[count(r.ga4)&&'GA4',(convs||r.ads.some(a=>a.remarketing))&&'Google Ads',count(r.meta)&&'Meta'].filter(Boolean);
-  const events=count(r.ga4)+count(r.meta)+convs,fix=r.findings.filter(f=>f.level==='problem'),notes=r.findings.filter(f=>f.level!=='problem');
+  const fix=r.findings.filter(f=>f.level==='problem'),notes=r.findings.filter(f=>f.level!=='problem');
   const dup=e=>Object.values(e.perPage).some(n=>n>1)&&/^page_?view$/i.test(e.name);
   const ev=(e,x)=>row(e.name,note(e.phases,e.params,x),dup(e)?'no':'ok',e.called?(e.count>1?`Triggered ${e.count} times`:'Triggered'):times(e.count));
-  const head=fix.length?`${plural(fix.length,'thing')} to fix on this page`:r.findings.length?'Nothing broken, with a few notes':'Tracking looks healthy on this page';
-  if(r.blocked){$('out').innerHTML=`<h2>This site could not be checked</h2><p>${esc(r.findings[0].title)}. ${esc(r.findings[0].detail)}</p><p style="margin-top:12px">Try another page on the same site, or run the check again later.</p><p class="dim" style="margin-top:12px">${esc(r.finalUrl)}</p>`;$('busy').hidden=true;$('out').hidden=false;return}
+  const n=fix.length,main=l=>l.map(x=>x.events).flat(),lead=/^(generate_lead|purchase|lead|contact|schedule|completeregistration|submitapplication|starttrial|subscribe)$/i;
+  const host=(()=>{try{return new URL(r.finalUrl).host}catch{return''}})();
+  // One answer per question: a problem wins, otherwise say only what was actually seen.
+  const ask=(area,q,good)=>{const p=fix.filter(f=>f.area===area),[t,cls,tag]=p.length?[p.map(f=>f.plain).join('. ')+'.','no','To fix']:good;return`<li><h3>${q}</h3><p>${esc(t)}</p><span class="b ${cls}">${tag}</span></li>`};
+  const gaLead=main(r.ga4).some(e=>e.key||lead.test(e.name)),mEv=main(r.meta),mLead=mEv.some(e=>lead.test(e.name)),mAsked=mEv.some(e=>e.called);
+  const later=r.thanks?'':' Check your thank-you page to see if leads are recorded.';
+  const answers=ask('ga4','Are your visits counted?',['Google Analytics records this page'+(gaLead?', and it recorded a lead.':'.'),'ok','Working'])
+   +ask('ads','Does Google know which ads bring leads?',convs?['Google Ads recorded a lead or sale on this page.','ok','Working']:r.ads.length?['Your Google Ads tag is here.'+later,'wa','Check next']:['No Google Ads tag found. This only matters if you run Google ads.','na','Not found'])
+   +ask('meta','Does Meta know which ads bring leads?',!r.meta.length?['No Meta pixel found. This only matters if you run Facebook or Instagram ads.','na','Not found']:[(mLead?'Your page reports a lead to Meta.':'Your page reports visits to Meta.'+later)+(mAsked?' Confirm it arrives in Meta Events Manager.':''),mLead&&!mAsked?'ok':'wa',mLead&&!mAsked?'Working':mLead?'Confirm':'Check next']);
+  const head=n?`${plural(n,'thing')} to fix`:'No problems found on this page';
+  const say=n?`Fix ${n===1?'this':'these'} before you spend more on ads. Your numbers may be wrong until you do.`:r.thanks?'We saw nothing broken in the tracking we can check.':'Next, check your thank-you page. That shows if your leads are recorded.';
+  if(r.blocked){$('out').innerHTML=`<div class="top"><div><h2>We couldn't check this page</h2><p class="say">${r.challenged?'The website showed a security check instead of the page.':`The website answered with error ${esc(r.status)}. The address may be wrong, or the website may block automatic visits.`} This doesn't mean your tracking is broken.</p><p>Try another page on the same website, or check again later.</p><p class="dim" style="margin-top:12px">${esc(r.finalUrl)}</p></div></div>`;$('busy').hidden=true;$('out').hidden=false;return}
   const none=t=>row(t,'','','');
-  $('out').innerHTML=`${r.example?'<p class="eg">Example report. This is a made-up page with deliberate mistakes.</p>':''}<div class="top"><div><h2>${head}</h2><p>${esc(r.title||'')}</p><p class="dim">${esc(r.finalUrl)}</p><p class="dim"${r.example?' hidden':''}>Checked ${new Date(r.scannedAt).toLocaleString()}${r.acceptAsked?(r.accepted?' · Cookie banner accepted':' · No cookie banner button was found'):''}</p></div>${r.screenshot?`<figure><img alt="Screenshot of the checked page" src="data:image/jpeg;base64,${esc(r.screenshot)}"></figure>`:''}</div>
-  <div class="nums"><div><span>Platforms firing</span><b>${fires.length}</b><span class="dim">${fires.join(', ')||'None'}</span></div><div><span>Events seen</span><b>${events}</b><span class="dim">GA4, Google Ads, Meta</span></div><div><span>To fix</span><b>${fix.length}</b><span class="dim">${plural(notes.length,'note')}</span></div></div>`
-  +(fix.length?card('What to fix',fix.map(f=>row(f.title,f.detail,'no','Fix')).join('')):'')
+  const help=(r.example?'':`<div class="help part"><div><h2>${n?'Want help fixing this?':'Want to know which ads bring customers?'}</h2><p>Book a free call with Zilla Digital Marketing, the team behind this tool.</p></div><a class="btn" href="https://zilladigitalmarketing.com/booking-page" target="_blank" rel="noopener">Book a free call</a></div>`),next=(r.thanks?'':`<div class="next part"><div><h3>Now check your thank-you page</h3><p>It's the page people see after they enquire or buy, and the best place to see if your leads are recorded.</p></div><button id="ty" type="button">Check that page</button></div>`);
+  $('out').innerHTML=`${r.example?'<p class="eg">Example report. This is a made-up page with deliberate mistakes.</p>':''}<div class="top"><div><h2>${head}</h2><p class="say">${say}</p><p class="dim">${esc(r.finalUrl)}</p><p class="dim"${r.example?' hidden':''}>Checked ${new Date(r.scannedAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}${r.acceptAsked?(r.accepted?', with cookies accepted':'. No cookie banner button was found'):''}</p></div>${r.screenshot?`<figure><img alt="Screenshot of the checked page" src="data:image/jpeg;base64,${esc(r.screenshot)}"></figure>`:''}</div>
+  <ul class="rows">${answers}</ul>`
+  +(n?`<div class="part"><h2>What to fix</h2><ol class="fix">${fix.map(f=>`<li><div><h3>${esc(f.plain)}</h3><p>${esc(f.why)}</p><p><b>How to fix it:</b> ${esc(f.fix)}</p></div></li>`).join('')}</ol></div>`:'')
+  +(n?help+next:next+help)
+  +(notes.length?`<div class="part"><h2>Good to know</h2><ul class="notes">${notes.map(f=>`<li><h3>${esc(f.plain)}</h3><p>${esc(f.why)}</p></li>`).join('')}</ul></div>`:'')
+  +`<details class="tech part"><summary>Technical details for your web person</summary>`
+  +(r.findings.length?card('Findings',r.findings.map(f=>row(f.title,f.detail,f.level==='problem'?'no':'na',f.level==='problem'?'Fix':'Note')).join('')):'')
   +card('Google Tag Manager',r.gtm.map(i=>row(i,'Container','ok','Loading')).join('')+r.gtag.map(i=>row(i,'Google tag','ok','Loading')).join('')||none('No container found'),'Loads the other tags on the page')
   +card('GA4',r.ga4.map(g=>`<p class="id">${esc(g.id)}</p>`+g.events.map(e=>ev(e,e.key&&'Flagged as a key event')).join('')).join('')||none('No events seen'),'Google Analytics: counts visits and what people do')
   +card('Google Ads',r.ads.map(a=>`<p class="id">${esc(a.id)}</p>`+a.conversions.map(c=>row('Conversion '+c.label,note(c.phases,c.params,!+c.params.value&&'No value sent'),c.count>1?'no':+c.params.value?'ok':'wa',times(c.count))).join('')+(a.enhanced?row('Enhanced conversions','Hashed customer details included','ok','Sending'):'')+(a.remarketing?row('Remarketing','','ok','Fired'):'')+(!a.conversions.length?row('Conversions','','na','None seen'):'')).join('')||none('No Google Ads tag seen'),'Records which ad clicks became leads or sales')
   +card('Meta',(r.meta.map(m=>`<p class="id">Pixel ${esc(m.id)}</p>`+(m.events.map(e=>ev(e,[e.eventId&&'Event ID included',e.called&&'Requested by the page'].filter(Boolean).join(' · '))).join('')||none('No events seen'))).join('')||none('No pixel seen'))+(r.meta.some(m=>m.events.some(e=>e.called))?`<p class="dim" style="padding:8px 0">Triggered means the page told the pixel to send this event. Meta's script does not send during automated visits, so confirm delivery in Meta Events Manager.</p>`:'')+row('Conversions API (CAPI)',r.capi.eventIds?'Runs between servers, so it cannot be seen here. The event IDs above are what CAPI uses to match events.':'Runs between servers, so it cannot be seen from a page address.','wa','Not visible here'),'Measures Facebook and Instagram ads')
   +(r.others.length?card('Also on this page',r.others.map(o=>row(o,'','ok','Found')).join('')):'')
-  +(notes.length?card('Worth knowing',notes.map(f=>row(f.title,f.detail,'wa','Note')).join('')):'')
-  +(r.example?'':`<div class="help"><div><h3>${fix.length?'Want help fixing this?':'Want to know which ads bring customers?'}</h3><p>Book a free call with Zilla Digital Marketing, the team behind this tool.</p></div><a href="https://zilladigitalmarketing.com/booking-page" target="_blank" rel="noopener">Book a free call</a></div>`)
-  +`<div class="foot"><p class="dim">Known tracking hits were read, then stopped before sending, so this check should not add visits or leads to those accounts. No forms were submitted.</p><div class="acts"><button class="quiet" id="copy" type="button">Copy summary</button>${r.example?'':'<button class="quiet" id="share" type="button">Copy link to recheck</button>'}<button class="quiet" id="again" type="button">Check another page</button></div></div>`;
+  +'</details>'
+  +`<div class="foot"><p class="dim">This check shouldn't add visits or leads to your accounts, and no forms were sent.</p><div class="acts"><button class="quiet" id="copy" type="button">Copy summary</button>${r.example?'':'<button class="quiet" id="share" type="button">Copy link to check again</button>'}<button class="quiet" id="again" type="button">Check another page</button></div></div>`;
   const flash=(b,t)=>{const was=b.dataset.t||=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=was,2000)};
+  small(true);
   $('again').onclick=()=>{scrollTo(0,0);$('url').focus();$('url').select()};
+  if($('ty'))$('ty').onclick=()=>{$('url').value=host+'/';$('thanks').checked=touched=true;$('more').open=true;scrollTo(0,0);$('url').focus();$('err').textContent='Add the rest of your thank-you page address, then check it.'};
   // The address goes after the # so it stays out of server logs. The link fills the box but never starts a check.
   if($('share'))$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+'/#check='+encodeURIComponent(r.url));flash($('share'),'Link copied')}catch{flash($('share'),'Copy failed')}};
   $('copy').onclick=async()=>{
-    const t=[`Tag check: ${r.finalUrl}`,'',`Tag Manager: ${[...r.gtm,...r.gtag].join(', ')||'none found'}`,...r.ga4.map(g=>`GA4 ${g.id}: ${g.events.map(e=>`${e.name} x${e.count}`).join(', ')}`),...r.ads.map(a=>`Google Ads ${a.id}: ${a.conversions.map(c=>`${c.label} x${c.count}`).join(', ')||'no conversions seen'}`),...r.meta.map(m=>`Meta ${m.id}: ${m.events.map(e=>`${e.name} x${e.count}`).join(', ')||'no events seen'}`),'',...r.findings.map(f=>`${f.level==='problem'?'Fix':'Note'}: ${f.title}. ${f.detail}`)].join('\n');
+    const t=[`Tag check: ${r.finalUrl}`,'',`Tag Manager: ${[...r.gtm,...r.gtag].join(', ')||'none found'}`,...r.ga4.map(g=>`GA4 ${g.id}: ${g.events.map(e=>`${e.name} x${e.count}`).join(', ')}`),...r.ads.map(a=>`Google Ads ${a.id}: ${a.conversions.map(c=>`${c.label} x${c.count}`).join(', ')||'no conversions seen'}`),...r.meta.map(m=>`Meta ${m.id}: ${m.events.map(e=>`${e.name} x${e.count}`).join(', ')||'no events seen'}`),'',...r.findings.map(f=>`${f.level==='problem'?'Fix':'Note'}: ${f.plain}. ${f.why}${f.fix?` How to fix it: ${f.fix}`:''}\n  (Technical: ${f.title}. ${f.detail})`)].join('\n');
     try{await navigator.clipboard.writeText(t);flash($('copy'),'Copied')}catch{flash($('copy'),'Copy failed')}
   };
   $('busy').hidden=true;$('out').hidden=false;
