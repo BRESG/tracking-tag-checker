@@ -47,6 +47,12 @@ gcloud run deploy tracking-tag-checker --source . --region us-central1 --cpu 2 -
 
 At about 30 seconds a check on 2 CPUs, 90 checks a day uses roughly 162,000 of the 180,000 free CPU-seconds a month ([pricing](https://cloud.google.com/run/pricing)). Image storage, builds and network traffic are billed separately. Set a budget alert.
 
+## Email reports
+
+Set `REPORT_WEBHOOK` to the address of a CRM workflow (for example a HighLevel "Inbound webhook" trigger). The form then appears under each report. The workflow gets `email`, `website`, `problems`, `report` (plain text), `marketing_ok` (`yes` or `no`) and `source`, and sends the email. Only send marketing when `marketing_ok` is `yes`. Without the setting, the form stays hidden.
+
+Reports wait in memory for 30 minutes so they can be emailed, then they are dropped.
+
 ## Tests
 
 ```bash

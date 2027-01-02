@@ -2,6 +2,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { scan } from './lib/scan.js';
 import { limiter, publicAddress } from './lib/guard.js';
+import { reportStore, validEmail, deliver } from './lib/email.js';
 
 const PORT = Number(process.env.PORT) || 4310;
 const HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
@@ -11,6 +12,15 @@ const MAX_RUNNING = Number(process.env.MAX_RUNNING) || (PUBLIC ? 1 : 2);
 const limit = limiter({ perVisitor: Number(process.env.PER_VISITOR) || 5, windowMs: 10 * 60e3, perDay: Number(process.env.PER_DAY) || 90 });
 // The hosting proxy adds the real visitor address last; earlier entries can be faked.
 const visitor = req => (req.headers['x-forwarded-for'] || '').split(',').pop().trim() || req.socket.remoteAddress;
+// Address of the CRM workflow that emails reports. Without it, the email form stays hidden.
+const REPORT_WEBHOOK = process.env.REPORT_WEBHOOK || '';
+const reports = reportStore();
+const emailLimit = limiter({ perVisitor: 5, windowMs: 60 * 60e3, perDay: 90 });
+async function readJson(req) {
+  let body = '';
+  for await (const part of req) { body += part; if (body.length > 2000) throw new Error('Too long'); }
+  return JSON.parse(body);
+}
 let running = 0;
 const FILES = { '/example.json': 'application/json', '/share.png': 'image/png', '/favicon.svg': 'image/svg+xml', '/favicon.ico': 'image/x-icon', '/apple-touch-icon.png': 'image/png' };
 
@@ -33,6 +43,18 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': type, 'cache-control': 'public, max-age=3600', 'x-content-type-options': 'nosniff' });
     res.end(await readFile(new URL('./public' + u.pathname, import.meta.url)));
     return;
+  }
+  if (u.pathname === '/api/email' && req.method === 'POST' && REPORT_WEBHOOK) {
+    const say = (code, message) => res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ message }));
+    let b;
+    try { b = await readJson(req); } catch { return say(400, 'Please try again.'); }
+    if (!validEmail(b?.email)) return say(400, 'Check your email address, then try again.');
+    if (emailLimit(visitor(req))) return say(429, 'Too many emails for now. Please try again later.');
+    const report = reports.take(String(b.id));
+    if (!report) return say(410, 'This report has expired. Check the page again, then email it.');
+    try { await deliver(REPORT_WEBHOOK, { email: b.email, tips: b.tips === true, report }); }
+    catch (e) { console.error(e.message); return say(502, 'The email did not send. Please try again.'); }
+    return say(200, 'Sent. Look for it in your inbox in a few minutes.');
   }
   if (u.pathname !== '/api/scan') { res.writeHead(404).end('Not found'); return; }
 
@@ -63,6 +85,7 @@ http.createServer(async (req, res) => {
       thanks: on('thanks'), accept: on('accept'), interact: on('interact'), guarded: PUBLIC, signal: ac.signal,
       onStatus: s => send('status', { message: s }), onHit: h => send('hit', h),
     });
+    if (REPORT_WEBHOOK && !report.blocked) report.emailId = reports.add(report);
     send('result', report);
   } catch (e) {
     const m = String(e.message || e);

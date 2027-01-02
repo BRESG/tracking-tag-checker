@@ -8,6 +8,7 @@ import { buildReport } from '../lib/report.js';
 import { callsToHits } from '../lib/meta-calls.js';
 import { publicAddress, limiter } from '../lib/guard.js';
 import { scan } from '../lib/scan.js';
+import { reportStore, validEmail, summary } from '../lib/email.js';
 
 test('libraries load, hits are held', () => {
   assert.deepEqual(parseRequest('https://www.googletagmanager.com/gtm.js?id=GTM-ABC'), { hits: [{ vendor: 'gtm', kind: 'load', id: 'GTM-ABC' }], send: false });
@@ -98,4 +99,42 @@ test('full scan of the sample page', { timeout: 90000 }, async t => {
   assert.equal(leaked, 0, 'no hit reached the collection endpoint');
   assert.ok(r.findings.some(f => /page_view fires more than once for G-TEST000001/.test(f.title)));
   assert.ok(r.findings.some(f => /has no value/.test(f.title)));
+});
+
+const sample = { finalUrl: 'https://x.com/thanks?name=ann', findings: [{ level: 'problem', plain: 'No lead', why: 'Why.', fix: 'Do this.' }, { level: 'note', plain: 'Two accounts', why: 'Check.' }] };
+
+test('emailed report has the fixes and no private address details', () => {
+  const t = summary(sample);
+  assert.match(t, /1 thing to fix/); assert.match(t, /How to fix it: Do this\./); assert.ok(!t.includes('ann'));
+});
+
+test('report ids expire and can be used twice', () => {
+  const s = reportStore(), id = s.add(sample, 0);
+  assert.equal(s.take('nope', 1), null); assert.ok(s.take(id, 1)); assert.ok(s.take(id, 2)); assert.equal(s.take(id, 3), null);
+  const late = s.add(sample, 0); assert.equal(s.take(late, 31 * 60e3), null);
+});
+
+test('email addresses are checked', () => {
+  for (const e of ['a@b.co', 'first.last+x@shop.example.com']) assert.ok(validEmail(e), e);
+  for (const e of ['', 'a@b', 'a b@c.com', 'a@b.com,c@d.com', 'a@b.com\nBcc: x@y.com', null, {}]) assert.ok(!validEmail(e), String(e));
+});
+
+test('report is emailed end to end, and only from a real check', { timeout: 90000 }, async t => {
+  const got = [];
+  const hook = http.createServer(async (q, s) => { let b = ''; for await (const c of q) b += c; got.push(JSON.parse(b)); s.end('ok'); });
+  const site = http.createServer((q, s) => { s.setHeader('content-type', 'text/html'); s.end('<title>Shop</title><h1>Shop</h1>'); });
+  for (const s of [hook, site]) { await new Promise(r => s.listen(0, '127.0.0.1', r)); t.after(() => s.close()); }
+  const port = 4398, base = `http://localhost:${port}`;
+  const child = spawn(process.execPath, [new URL('../server.js', import.meta.url).pathname.replaceAll('%20', ' ')], { env: { ...process.env, PORT: port, PUBLIC: '', REPORT_WEBHOOK: `http://127.0.0.1:${hook.address().port}/` } });
+  t.after(() => child.kill());
+  await new Promise((ok, no) => { child.stdout.once('data', ok); child.once('exit', no); });
+  const post = (b, h = {}) => fetch(base + '/api/email', { method: 'POST', headers: { 'content-type': 'application/json', ...h }, body: typeof b === 'string' ? b : JSON.stringify(b) });
+  assert.equal((await post({ id: 'made-up', email: 'a@b.co' })).status, 410);
+  assert.equal((await post('x'.repeat(5000))).status, 400);
+  assert.equal((await post({ id: 'x', email: 'a@b.co' }, { 'sec-fetch-site': 'cross-site' })).status, 403);
+  const sse = await (await fetch(`${base}/api/scan?url=${encodeURIComponent(`http://127.0.0.1:${site.address().port}/`)}`)).text();
+  const report = JSON.parse(sse.match(/event: result\ndata: (.*)/)[1]);
+  assert.equal((await post({ id: report.emailId, email: 'bad' })).status, 400);
+  assert.equal((await post({ id: report.emailId, email: 'a@b.co', report: 'my own text' })).status, 200);
+  assert.equal(got.length, 1); assert.equal(got[0].marketing_ok, 'no'); assert.ok(!JSON.stringify(got).includes('my own text')); assert.match(got[0].report, /Your tracking report/);
 });

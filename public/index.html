@@ -100,6 +100,9 @@ footer :focus-visible{outline-color:#fff}
 #go,.btn,.next button{background:#006fc8;border-color:#006fc8;gap:10px}#go:hover,.btn:hover,.next button:hover{background:#0059a3;border-color:#0059a3}
 #go::before,.btn::before,.next button::before{content:"";flex:none;width:24px;height:26px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2250%2040%20450%20480%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23101623%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M196%2066%20318%2098Q328%20101%20330%20112L344%20200Q345%20214%20333%20222L262%20264%20238%20372Q290%20328%20352%20330%20410%20332%20470%20346%20476%20348%20476%20356V452Q476%20464%20464%20465L146%20498Q100%20500%2080%20462%2070%20440%2078%20410L174%2082Q180%2063%20196%2066Z%22%20fill%3D%22%23fff%22%20stroke-width%3D%2226%22%2F%3E%3Cpath%20d%3D%22M172%20150%20284%20184%20280%20142%20304%20122M146%20236%20252%20268M132%20276%20242%20306%22%20stroke-width%3D%2213%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat}
 h1{font-size:clamp(34px,4.4vw,52px)}
+.mail{border:2px solid var(--ink);border-radius:14px;padding:24px 28px;max-width:none}.mail p{margin-top:6px}.mail .lab{margin-top:18px;font-size:17px}.mail .bar{max-width:560px}
+#em{flex:1 1 220px;height:54px;padding:0 16px;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px}#em::placeholder{color:#626978;opacity:1}
+.tick{display:grid;grid-template-columns:20px minmax(0,1fr);gap:0 12px;padding:10px 0;margin-top:6px;cursor:pointer}.tick input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--ink)}#emsg{font-weight:700}#emsg:empty{margin:0}
 </style></head><body>
 <header class="site"><div class="in"><b>Tracking tag checker</b><a href="https://zilladigitalmarketing.com">By Zilla Digital Marketing</a></div></header>
 <div class="hero" id="hero"><div class="in">
@@ -118,9 +121,13 @@ h1{font-size:clamp(34px,4.4vw,52px)}
 <div id="found"><h3>Found so far</h3><div id="feed"></div></div></div>
 <div id="out" hidden></div>
 </div></main>
-<footer><div class="in"><span>Tracking tag checker, free from Zilla Digital Marketing</span><a href="https://zilladigitalmarketing.com">zilladigitalmarketing.com</a></div></footer>
+<footer><div class="in"><span>Tracking tag checker, free from Zilla Digital Marketing</span><a href="https://zilladigitalmarketing.com/privacy-policy">Privacy policy</a><a href="https://zilladigitalmarketing.com">zilladigitalmarketing.com</a></div></footer>
 <script>
 {
+// Google Analytics, on the real address only. It gets the action and a count, never the website someone checks.
+const LIVE=location.hostname==='tags.zilladigitalmarketing.com';
+if(LIVE){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-MJTJ38CC6K',{page_location:location.origin+'/',page_title:'Tracking tag checker'});const t=document.createElement('script');t.async=true;t.src='https://www.googletagmanager.com/gtag/js?id=G-MJTJ38CC6K';document.head.append(t)}
+const track=(name,p={})=>{if(LIVE)gtag('event',name,p);else(window.tracked||=[]).push([name,p])};
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const row=(name,note,cls,tag)=>`<div class="r"><div><b>${esc(name)}</b>${note?`<span class="dim">${esc(note)}</span>`:''}</div>${tag?`<span class="b ${cls}">${esc(tag)}</span>`:''}</div>`;
 const card=(t,body,about)=>`<section><h3>${t}</h3>${about?`<p class="dim">${about}</p>`:''}${body}</section>`;
@@ -160,7 +167,7 @@ $('f').addEventListener('submit',e=>{
   $('who').textContent='Checking '+site;reps=0;$('reps').textContent='Tap to help us lift';$('cheer').textContent='Your report is on its way';
   pace(0,0);$('fill').offsetWidth;step('Opening the page');$('go').textContent='Stop';$('more').open=false;$('busy').scrollIntoView({block:'nearest'});
   const q=new URLSearchParams({url});for(const k of['thanks','accept','interact'])if($(k).checked)q.set(k,1);
-  es=new EventSource('/api/scan?'+q);
+  es=new EventSource('/api/scan?'+q);track('check_start');
   const J=f=>e=>f(JSON.parse(e.data));
   es.addEventListener('status',J(d=>step(d.message)));
   es.addEventListener('hit',J(h=>{
@@ -168,7 +175,7 @@ $('f').addEventListener('submit',e=>{
     const v={gtm:'Google Tag Manager',gtag:'Google tag',ga4:'Google Analytics',ads:'Google Ads',meta:'Meta',ua:'Old Google Analytics',other:h.name}[h.vendor],what=h.vendor==='ads'?SEEN[h.kind]:SEEN[h.name];
     $('feed').insertAdjacentHTML('beforeend',row(h.kind==='load'||h.vendor==='other'?`${v} found`:`${v}: ${what||`${h.name} recorded`}`,'','ok',h.kind==='load'?'Found':'Seen'));
   }));
-  es.addEventListener('result',J(r=>{es.close();$('status').textContent='Your report is ready';for(const li of $('steps').children)li.className='did';pace(100,.4);wait=setTimeout(()=>{finish();last=r;render(r)},700)}));
+  es.addEventListener('result',J(r=>{es.close();$('status').textContent='Your report is ready';for(const li of $('steps').children)li.className='did';pace(100,.4);wait=setTimeout(()=>{finish();last=r;render(r);track(r.blocked?'check_blocked':'check_complete',{problems:r.findings.filter(f=>f.level==='problem').length})},700)}));
   es.addEventListener('failed',J(d=>fail(d.message)));
   es.onerror=()=>{if(es)fail('We lost the connection. Please try again.')};
 });
@@ -209,11 +216,11 @@ function render(r){
   const tag=p=>r.gtag.filter(i=>i.startsWith(p)),uniq=l=>[...new Set(l)],other=r.gtag.filter(i=>!/^(G|AW)-/.test(i));
   const ids=[['Google Tag Manager',r.gtm],['Google Analytics (GA4)',[...r.ga4.map(x=>x.id),...tag('G-')]],['Google Ads',[...r.ads.map(x=>x.id),...tag('AW-')]],['Meta pixel',r.meta.map(x=>x.id)],...(other.length?[['Google tag',other]]:[])]
    .map(([t,l])=>`<div${l.length?'':' class="none"'}><dt>${t}</dt>${uniq(l).map(i=>`<dd>${esc(i)}</dd>`).join('')||'<dd>Not found</dd>'}</div>`).join('');
-  const help=(r.example?'':`<div class="help part"><div><h2>${n?'Want help fixing this?':'Want to know which ads bring customers?'}</h2><p>Book a free call with Zilla Digital Marketing, the team behind this tool.</p></div><a class="btn" href="https://zilladigitalmarketing.com/booking-page" target="_blank" rel="noopener">Book a free call</a></div>`),next=(r.thanks?'':`<div class="next part"><div><h3>Now check your thank-you page</h3><p>It's the page people see after they enquire or buy, and the best place to see if your leads are recorded.</p></div><button id="ty" type="button">Check that page</button></div>`);
+  const help=(r.example?'':`<div class="help part"><div><h2>${n?'Want us to fix this?':'Want to know which ads bring customers?'}</h2><p>${n?'We fix tracking for $50 an hour. Book a free call and we\'ll go through your report with you.':'Book a free call with Zilla Digital Marketing, the team behind this tool.'}</p></div><a class="btn" href="https://zilladigitalmarketing.com/booking-page" target="_blank" rel="noopener" id="book">Book a free call</a></div>`),mail=(r.emailId?`<form class="mail part" id="mail" novalidate><h3>Email me this report</h3><p>Keep it, or send it to the person who looks after your website.</p><label class="lab" for="em">Your email</label><div class="bar"><input id="em" type="email" autocomplete="email" aria-describedby="emsg" placeholder="you@example.com"><button>Send</button></div><p id="emsg" aria-live="polite"></p><label class="tick"><input type="checkbox" id="tips"><span>Also send me tracking tips now and then. Stop any time.</span></label><p class="dim">We use your email to send this report. <a href="https://zilladigitalmarketing.com/privacy-policy" target="_blank" rel="noopener">Privacy policy</a></p></form>`:''),next=(r.thanks?'':`<div class="next part"><div><h3>Now check your thank-you page</h3><p>It's the page people see after they enquire or buy, and the best place to see if your leads are recorded.</p></div><button id="ty" type="button">Check that page</button></div>`);
   $('out').innerHTML=`${r.example?'<p class="eg">Example report. This is a made-up page with deliberate mistakes.</p>':''}<dl class="ids" aria-label="Tracking IDs on this page">${ids}</dl><div class="top"><div><h2>${head}</h2><p class="say">${say}</p><p class="dim">${esc(r.finalUrl)}</p><p class="dim"${r.example?' hidden':''}>Checked ${new Date(r.scannedAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}${r.acceptAsked?(r.accepted?', with cookies accepted':'. No cookie banner button was found'):''}</p></div>${r.screenshot?`<figure><img alt="Screenshot of the checked page" src="data:image/jpeg;base64,${esc(r.screenshot)}"></figure>`:''}</div>
   <ul class="rows">${answers}</ul>`
   +(n?`<div class="part"><h2>What to fix</h2><ol class="fix">${fix.map(f=>`<li><div><h3>${esc(f.plain)}</h3><p>${esc(f.why)}</p><p><b>How to fix it:</b> ${esc(f.fix)}</p></div></li>`).join('')}</ol></div>`:'')
-  +(n?help+next:next+help)
+  +(n?help+mail+next:next+mail+help)
   +(notes.length?`<div class="part"><h2>Good to know</h2><ul class="notes">${notes.map(f=>`<li><h3>${esc(f.plain)}</h3><p>${esc(f.why)}</p></li>`).join('')}</ul></div>`:'')
   +`<div class="tech part"><h2>Everything we checked</h2>`
   +(r.findings.length?card('Findings',r.findings.map(f=>row(f.title,f.detail,f.level==='problem'?'no':'na',f.level==='problem'?'Fix':'Note')).join('')):'')
@@ -226,6 +233,15 @@ function render(r){
   +`<div class="foot"><p class="dim">This check shouldn't add visits or leads to your accounts, and no forms were sent.</p><div class="acts"><button class="quiet" id="copy" type="button">Copy summary</button>${r.example?'':'<button class="quiet" id="share" type="button">Copy link to check again</button>'}<button class="quiet" id="again" type="button">Check another page</button></div></div>`;
   const flash=(b,t)=>{const was=b.dataset.t||=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=was,2000)};
   small(true);
+  if($('book'))$('book').onclick=()=>track('book_click',{problems:n});
+  if($('mail'))$('mail').onsubmit=async e=>{
+    e.preventDefault();const m=$('emsg'),b=$('mail').querySelector('button');
+    if(!$('em').validity.valid||!$('em').value.trim()){m.textContent='Check your email address, then try again.';$('em').focus();return}
+    b.disabled=true;m.textContent='Sending';
+    try{const a=await fetch('/api/email',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:r.emailId,email:$('em').value.trim(),tips:$('tips').checked})});m.textContent=(await a.json()).message;if(a.ok)track('generate_lead',{lead_source:'tag_checker_report'})}
+    catch{m.textContent='The email did not send. Please try again.'}
+    b.disabled=false;
+  };
   $('again').onclick=()=>{scrollTo(0,0);$('url').focus();$('url').select()};
   if($('ty'))$('ty').onclick=()=>{$('url').value=host+'/';$('thanks').checked=touched=true;$('more').open=true;scrollTo(0,0);$('url').focus();$('err').textContent='Add the rest of your thank-you page address, then check it.'};
   // The address goes after the # so it stays out of server logs. The link fills the box but never starts a check.
